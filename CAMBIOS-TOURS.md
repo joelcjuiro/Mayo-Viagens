@@ -21,3 +21,17 @@
 ## Otros ajustes
 Logo del menú completo (se recortaba) · portada más clara · foto del Staria sin pixelar (reemplázala por una de 1200 px o más
 para que luzca mejor) · footer con MAYO VIAGENS y RUC 20616380355.
+
+## Traductor gratuito + nombres propios
+El botón verde ya funciona **sin clave**. Conserva el formato y no traduce nombres propios (Machu Picchu, Cusco, Pisac, Moray, Maras,
+Qorikancha…); «Valle Sagrado» pasa a «Vale Sagrado» / «Sacred Valley». Agrega tus nombres en `config/traductor.php`.
+Si un nombre se pierde en la traducción, ese texto se deja sin traducir (nunca dañado). Ver `TRADUCTOR-CHATGPT.md`.
+
+## Redes sociales
+Facebook, Instagram y TikTok en el footer (botones juntos, con transición al pasar el mouse). Los enlaces están en `config/social.php`
+(o `MAYO_FACEBOOK`, `MAYO_INSTAGRAM`, `MAYO_TIKTOK` en el `.env`). Se quitaron los parámetros de rastreo de los enlaces.
+
+## Elegir imágenes ya subidas (solo tours)
+En el editor de tours, junto a «+ Agregar imagen» hay **«📁 Elegir de mis imágenes»**: abre tus imágenes de tours ya subidas
+(con buscador, y en qué tour se usa cada una), marcas varias y se agregan sin volver a subirlas. Funciona en la galería y en los pasos del itinerario.
+Si una imagen la usan varios tours, al quitarla de uno **el archivo se conserva** para los demás.

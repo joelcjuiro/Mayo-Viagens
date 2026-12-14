@@ -18,6 +18,11 @@ class TourPrecio extends Model
         return ['traducciones' => 'array', 'precio' => 'decimal:2'];
     }
 
+    public function idiomaBase(): ?string
+    {
+        return $this->tour?->idioma_base;
+    }
+
     public function tour()
     {
         return $this->belongsTo(Tour::class);

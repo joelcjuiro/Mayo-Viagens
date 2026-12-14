@@ -485,3 +485,18 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .star-input label:hover,.star-input label:hover~label,.star-input input:checked~label{color:#f5b301}
 /* el logo es transparente: en el footer va sobre una placa blanca */
 .f2-logo{padding:.5rem .9rem;height:104px;max-width:100%;object-fit:contain}
+
+/* ===== Redes sociales: botones juntos, en una sola píldora, con transición ===== */
+.f2-social{display:inline-flex;gap:.3rem;padding:.35rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);flex-wrap:nowrap}
+.f2-social a{width:44px;height:44px;border:0;border-radius:50%;color:#e8f3ea;display:grid;place-items:center;background:transparent;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s ease,color .3s ease,box-shadow .35s ease}
+.f2-social a svg{width:22px;height:22px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.f2-social a:hover,.f2-social a:focus-visible{transform:translateY(-4px) scale(1.1);color:#fff;box-shadow:0 12px 24px rgba(0,0,0,.4)}
+.f2-social a:hover svg,.f2-social a:focus-visible svg{transform:scale(1.12) rotate(-8deg)}
+.f2-social a:active{transform:translateY(-1px) scale(.96)}
+.f2-social a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.f2-social .soc-fb:hover,.f2-social .soc-fb:focus-visible{background:#1877f2}
+.f2-social .soc-ig:hover,.f2-social .soc-ig:focus-visible{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.f2-social .soc-tt:hover,.f2-social .soc-tt:focus-visible{background:#050505;box-shadow:-3px -3px 0 #25f4ee,3px 3px 0 #fe2c55,0 12px 24px rgba(0,0,0,.4)}
+.f2-social .soc-yt:hover,.f2-social .soc-yt:focus-visible{background:#ff0000}
+@media (prefers-reduced-motion:reduce){.f2-social a,.f2-social a svg{transition:none}.f2-social a:hover,.f2-social a:hover svg{transform:none}}

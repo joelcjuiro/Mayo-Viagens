@@ -113,7 +113,7 @@ class AdminController extends Controller
             ['Tours traducidos a español e inglés', $hayActivos && $sinTraduccion === 0, $sinTraduccion.' tour(es) sin traducir'],
             ['Valoración real publicada (con n.º de reseñas)', filled(config('mayo.rating')) && filled(config('mayo.rating_count')), 'MAYO_RATING y MAYO_RATING_COUNT'],
             ['Reseñas reales de clientes cargadas', count(config('mayo.reviews')) > 0, 'config/mayo.php → reviews'],
-            ['Redes sociales enlazadas', count(array_filter(config('mayo.social'))) > 0, 'MAYO_INSTAGRAM, MAYO_FACEBOOK…'],
+            ['Redes sociales enlazadas', count(array_filter(array_merge(config('social', []), array_filter((array) config('mayo.social'))))) > 0, 'MAYO_INSTAGRAM, MAYO_FACEBOOK…'],
             ['Reservas pendientes atendidas en menos de 24 h', $alertas['pendientes_viejas'] === 0, $alertas['pendientes_viejas'].' esperando más de 24 h'],
             ['Mensajes respondidos en menos de 24 h', $alertas['mensajes_viejos'] === 0, $alertas['mensajes_viejos'].' sin leer hace más de 24 h'],
             ['Blog con una novedad en los últimos 60 días', rescue(fn () => Articulo::publicados()->where('publicado_at', '>=', now()->subDays(60))->exists(), false, false), 'Publica algo en Blog y novedades (Google premia los sitios que se actualizan)'],

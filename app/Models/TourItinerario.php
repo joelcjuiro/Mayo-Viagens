@@ -18,6 +18,11 @@ class TourItinerario extends Model
         return ['traducciones' => 'array', 'imagenes' => 'array'];
     }
 
+    public function idiomaBase(): ?string
+    {
+        return $this->tour?->idioma_base;
+    }
+
     public function tour()
     {
         return $this->belongsTo(Tour::class);

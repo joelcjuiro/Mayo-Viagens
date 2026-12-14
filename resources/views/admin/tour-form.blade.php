@@ -29,7 +29,7 @@
     ];
 
     $galeriaVista = old('imagenes_orden') !== null
-        ? collect(old('imagenes_orden'))->filter(fn ($t) => str_starts_with($t, 'old:'))->map(fn ($t) => ['ruta' => substr($t, 4), 'url' => \App\Models\Tour::urlDe(substr($t, 4))])->values()->all()
+        ? collect(old('imagenes_orden'))->filter(fn ($t) => str_starts_with($t, 'old:') || str_starts_with($t, 'lib:'))->map(fn ($t) => ['ruta' => substr($t, 4), 'url' => \App\Models\Tour::urlDe(substr($t, 4))])->values()->all()
         : $imagenes;
 
     $preciosVista = old('precios') !== null ? array_values(old('precios')) : $precios;
@@ -38,7 +38,7 @@
     $pasosVista = old('itinerario') !== null
         ? collect(old('itinerario'))->map(fn ($p) => [
             'titulo' => $p['titulo'] ?? '', 'horario' => $p['horario'] ?? '', 'descripcion' => $p['descripcion'] ?? '', 'tr' => $p['tr'] ?? [],
-            'imagenes' => collect($p['imagenes_orden'] ?? [])->filter(fn ($t) => str_starts_with($t, 'old:'))->map(fn ($t) => substr($t, 4))->values()->all(),
+            'imagenes' => collect($p['imagenes_orden'] ?? [])->filter(fn ($t) => str_starts_with($t, 'old:') || str_starts_with($t, 'lib:'))->map(fn ($t) => substr($t, 4))->values()->all(),
         ])->values()->all()
         : $pasos;
     if (! $pasosVista) { $pasosVista = [[]]; }
@@ -68,7 +68,7 @@
 
 <form method="POST" enctype="multipart/form-data" id="tourForm" class="editor"
       action="{{ $editando ? route('admin.tours.update', $tour->id) : route('admin.tours.store') }}"
-      data-max-kb="{{ $maxKb }}" data-initial-panel="{{ $panelInicial }}" data-errors='@json($panelesConError)'
+      data-max-kb="{{ $maxKb }}" data-biblioteca="{{ route('admin.tours.biblioteca') }}" data-initial-panel="{{ $panelInicial }}" data-errors='@json($panelesConError)'
       data-publicado="{{ $editando && $tour->estado === 'publicado' ? '1' : '0' }}" novalidate>
     @csrf
     @if($editando) @method('PUT') @endif
@@ -294,14 +294,14 @@
                 <button type="button" class="btn-admin" id="trBtn" @disabled(! \App\Support\Traductor::disponible())>✦ Traducir a los idiomas que faltan</button>
                 <span class="up-msg" id="trMsg" role="status"></span>
             </div>
-            @unless(\App\Support\Traductor::disponible())
-                <p class="hint-s">La traducción automática aún no está activada: falta la clave <code>TRADUCTOR_KEY</code> en el archivo <code>.env</code> (pasos en CAMBIOS-TOURS.md). Mientras tanto puedes escribir las traducciones a mano.</p>
-            @endunless
+            <p class="hint-s">Traductor activo: <b>{{ \App\Support\Traductor::nombreProveedor() }}</b>. Los nombres propios (Machu Picchu, Pisac, Moray, Maras…) y el formato (negritas, listas) se conservan.
+                @if(\App\Support\Traductor::proveedor() === 'gratis')Para mayor calidad puedes conectar ChatGPT con <code>OPENAI_API_KEY</code> (ver TRADUCTOR-CHATGPT.md).@endif</p>
         </div>
 
         @foreach($nombresIdioma as $lang => $nombreLang)
             <div @class(['card-f', 'lang-off' => $lang === $idiomaBase]) data-lang-card="{{ $lang }}">
-                <h3>{{ $nombreLang }} <small class="lang-tag">traducción</small></h3>
+                <h3>{{ $nombreLang }} <small class="lang-tag">traducción</small>
+                    <button type="button" class="btn-ghost tr-one" data-tr-lang="{{ $lang }}" @disabled(! \App\Support\Traductor::disponible())>✦ Traducir solo a {{ $nombreLang }}</button></h3>
                 @if($loop->first)<p class="sub">Opcional. Si dejas un campo vacío, el sitio muestra el texto original del tour. El idioma en que escribiste el tour no aparece aquí porque no necesita traducción.</p>@endif
                 <div class="fgrid">
                     <label class="f">Nombre<input type="text" name="traducciones[{{ $lang }}][nombre]" value="{{ $tr($lang, 'nombre') }}" maxlength="150"></label>
@@ -347,4 +347,5 @@
 @push('scripts')
 <script src="{{ \App\Support\Media::v('js/admin-tour.js') }}"></script>
 <script src="{{ \App\Support\Media::v('js/admin-tour-extra.js') }}"></script>
+<script src="{{ \App\Support\Media::v('js/admin-tour-biblioteca.js') }}"></script>
 @endpush

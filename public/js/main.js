@@ -104,7 +104,7 @@ document.addEventListener('click', e => {
   var v = document.querySelector('.hero2 video');
   if (!v) return;
   var ahorro = (navigator.connection && navigator.connection.saveData) || window.matchMedia('(max-width: 760px)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (ahorro) { v.removeAttribute('autoplay'); v.pause(); v.removeAttribute('src'); Array.prototype.forEach.call(v.querySelectorAll('source'), function (x) { x.remove(); }); v.load(); return; }
+  if (ahorro) { v.removeAttribute('autoplay'); v.pause(); v.removeAttribute('src'); v.load(); return; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { v.play().catch(function () {}); } else { v.pause(); } });

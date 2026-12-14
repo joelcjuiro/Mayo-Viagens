@@ -82,6 +82,7 @@ Route::middleware(['auth', 'role'])->prefix('admin')->name('admin.')->group(func
     // Tours (el orden importa: 'crear' antes de '{id}')
     Route::get('/tours', [TourAdminController::class, 'index'])->name('tours');
     Route::post('/tours/traducir', [TraduccionController::class, 'traducir'])->name('tours.traducir');
+    Route::get('/tours/biblioteca', [TourAdminController::class, 'biblioteca'])->name('tours.biblioteca');
     Route::get('/tours/crear', [TourAdminController::class, 'create'])->name('tours.create');
     Route::post('/tours', [TourAdminController::class, 'store'])->name('tours.store');
     Route::get('/tours/{id}/editar', [TourAdminController::class, 'edit'])->name('tours.edit');

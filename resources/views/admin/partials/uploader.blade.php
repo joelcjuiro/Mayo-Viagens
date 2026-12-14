@@ -1,5 +1,5 @@
 {{-- Subida de imágenes: @include('admin.partials.uploader', ['orden' => 'imagenes_orden[]', 'archivos' => 'imagenes_nuevas[]', 'max' => 7, 'inicial' => [['ruta'=>..,'url'=>..]], 'maxKb' => 300]) --}}
-<div class="up" data-up data-max="{{ $max }}" data-max-kb="{{ $maxKb }}"
+<div class="up" data-up data-lib="1" data-max="{{ $max }}" data-max-kb="{{ $maxKb }}"
      data-order-name="{{ $orden }}" data-file-name="{{ $archivos }}"
      data-initial="{{ json_encode(array_values($inicial), JSON_UNESCAPED_SLASHES) }}">
     <div class="up-grid" data-up-grid></div>

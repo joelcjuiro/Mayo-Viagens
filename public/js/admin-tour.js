@@ -88,7 +88,9 @@
             items.forEach(function (it) {
                 var h = document.createElement('input');
                 h.type = 'hidden'; h.name = root.dataset.orderName;
-                if (it.kind === 'old') { h.value = 'old:' + it.ruta; } else { dt.items.add(it.file); h.value = 'new:' + (n++); }
+                if (it.kind === 'old') { h.value = 'old:' + it.ruta; }
+                else if (it.kind === 'lib') { h.value = 'lib:' + it.ruta; }
+                else { dt.items.add(it.file); h.value = 'new:' + (n++); }
                 orders.appendChild(h);
             });
             real.files = dt.files;
@@ -131,6 +133,15 @@
                 add.type = 'button'; add.className = 'up-add'; add.textContent = '+ Agregar imagen';
                 add.addEventListener('click', function () { pick.click(); });
                 grid.appendChild(add);
+                if (root.dataset.lib === '1') {
+                    var lib = document.createElement('button');
+                    lib.type = 'button'; lib.className = 'up-add up-lib'; lib.textContent = '📁 Elegir de mis imágenes';
+                    lib.title = 'Usa imágenes que ya subiste antes, sin volver a subirlas';
+                    lib.addEventListener('click', function () {
+                        root.dispatchEvent(new CustomEvent('up:abrir-biblioteca', { bubbles: true, detail: { libres: max - items.length } }));
+                    });
+                    grid.appendChild(lib);
+                }
             }
         }
 
@@ -155,6 +166,22 @@
                 render(); sync();
             });
         }
+
+        // Lo usa la biblioteca de imágenes ya subidas (admin-tour-biblioteca.js)
+        root._up = {
+            max: function () { return max; },
+            rutas: function () { return items.filter(function (i) { return i.kind !== 'new'; }).map(function (i) { return i.ruta; }); },
+            libres: function () { return max - items.length; },
+            agregarBiblioteca: function (lista) {
+                var puestas = 0;
+                lista.forEach(function (i) {
+                    if (items.length >= max || items.some(function (x) { return x.ruta === i.ruta; })) { return; }
+                    items.push({ kind: 'lib', ruta: i.ruta, url: i.url }); puestas++;
+                });
+                say(puestas ? puestas + ' imagen(es) agregada(s) desde tus imágenes ya subidas.' : 'No se agregó ninguna (ya estaban o no hay espacio).', puestas ? 'ok' : 'err');
+                render(); sync();
+            }
+        };
 
         pick.addEventListener('change', function () { if (pick.files.length) { agregar(pick.files); } pick.value = ''; });
         render(); sync();
@@ -273,19 +300,23 @@
         return items;
     }
 
-    btn.addEventListener('click', function () {
+    var botones = $$('#trBtn, [data-tr-lang]', form);
+    function traducir(targets, boton) {
         if (window.mayoSyncItinerarioTr) { window.mayoSyncItinerarioTr(); }
         var items = reunir();
         if (!items.length) { say('Primero escribe el nombre o la descripción del tour.', true); return; }
         var srcRadio = form.querySelector('[name=idioma_base]:checked');
         var source = srcRadio ? srcRadio.value : 'es';
         var over = document.getElementById('trOver').checked;
-        btn.disabled = true; say('Traduciendo ' + items.length + ' textos…');
+        var nombres = { es: 'Español', pt: 'Português', en: 'English' };
+        botones.forEach(function (b) { b.disabled = true; });
+        var textoBtn = boton.textContent; boton.textContent = '✦ Traduciendo…';
+        say('Traduciendo ' + items.length + ' textos a ' + targets.map(function (t) { return nombres[t]; }).join(' y ') + '… (puede tardar unos segundos)');
 
         fetch(box.dataset.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify({ source: source, items: items })
+            body: JSON.stringify({ source: source, targets: targets, items: items })
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
             if (!res.ok || !res.j.ok) { throw new Error((res.j && (res.j.message || (res.j.errors && Object.values(res.j.errors)[0][0]))) || 'No se pudo traducir.'); }
@@ -295,7 +326,7 @@
                 if (e && value && (over || !e.value.trim())) { e.value = value; n++; }
             }
             ['pt', 'es', 'en'].forEach(function (l) {
-                if (l === source) { return; }
+                if (l === source || targets.indexOf(l) === -1) { return; }
                 ['nombre', 'duracion', 'descripcion', 'encuentro', 'info_importante'].forEach(function (c) { if (tr[c] && tr[c][l]) { poner('traducciones[' + l + '][' + c + ']', tr[c][l]); } });
                 ['inc', 'noinc'].forEach(function (p) {
                     var lineas = [], i = 0;
@@ -308,10 +339,22 @@
                     poner(grupo + '[' + m[2] + '][tr][' + l + '][' + m[3] + ']', tr[id][l]);
                 });
             });
-            say('Listo: se llenaron ' + n + ' campos. Revísalos y guarda el tour.');
+            if (n === 0) { say('Ese idioma ya tenía todo escrito, por eso no cambió nada. Marca «Reemplazar traducciones que ya escribí» y vuelve a pulsar para traducir de nuevo.', true); }
+            else { say('Listo: se llenaron ' + n + ' campos. Revísalos y guarda el tour.'); }
             form.dispatchEvent(new Event('input', { bubbles: true }));
         }).catch(function (e) { say(e.message, true); })
-        .then(function () { btn.disabled = false; });
+        .then(function () { botones.forEach(function (b) { b.disabled = false; }); boton.textContent = textoBtn; });
+    }
+
+    btn.addEventListener('click', function () {
+        var srcRadio = form.querySelector('[name=idioma_base]:checked');
+        var source = srcRadio ? srcRadio.value : 'es';
+        traducir(['pt', 'es', 'en'].filter(function (l) { return l !== source; }), btn);
+    });
+    // Botón de cada idioma: traduce SOLO a ese idioma
+    form.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-tr-lang]');
+        if (b && !b.disabled) { traducir([b.dataset.trLang], b); }
     });
 })();
 

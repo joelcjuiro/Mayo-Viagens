@@ -5,10 +5,22 @@ namespace App\Models\Concerns;
 /** Campos traducibles guardados en la columna JSON "traducciones" ({"es": {...}, "en": {...}}). */
 trait Traducible
 {
-    /** Devuelve el texto en el idioma actual; si no hay traducción (o es portugués) usa el texto base. */
+    /** Idioma en el que se escribió el registro (si el modelo lo guarda). Sus textos son los de las columnas originales. */
+    public function idiomaBase(): ?string
+    {
+        return $this->getAttribute('idioma_base') ?: null;
+    }
+
+    /** Devuelve el texto en el idioma actual; si no hay traducción (o es el idioma base) usa el texto base. */
     public function t(string $campo): ?string
     {
         $locale = app()->getLocale();
+
+        // En el idioma en que se escribió el contenido manda el texto base. Si el base está vacío, se usa la traducción guardada.
+        if ($this->idiomaBase() === $locale && filled($this->getAttribute($campo))) {
+            return $this->getAttribute($campo);
+        }
+
         $valor = $this->traducciones[$locale][$campo] ?? null;
 
         return filled($valor) ? $valor : $this->getAttribute($campo);

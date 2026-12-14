@@ -64,7 +64,7 @@
                 <h3>Traducciones</h3>
                 <p class="muted-p">Solo se piden los idiomas que faltan. Si dejas un campo vacío, el sitio muestra el texto original.</p>
                 @if($traductor)<button type="button" class="btn-ghost" id="btnTraducir">✨ Traducir automáticamente a los idiomas que faltan</button> <small id="trMsg" role="status"></small>
-                @else<small>La traducción automática no está configurada (clave DeepL). Puedes escribir las traducciones a mano.</small>@endif
+                @else<small>Traductor activo: {{ \App\Support\Traductor::nombreProveedor() }}. Conserva los nombres propios.</small>@endif
                 @foreach($nombresIdioma as $l => $nombre)
                     <details @class(['tr-box', 'lang-off' => $l === $base]) data-lang-card="{{ $l }}" {{ $tr($l, 'titulo') !== '' ? 'open' : '' }}>
                         <summary>{{ $nombre }}</summary>

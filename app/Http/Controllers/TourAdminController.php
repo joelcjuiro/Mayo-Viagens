@@ -301,8 +301,11 @@ class TourAdminController extends Controller
             $tour->imagenes ?: [],
             $tour->itinerarioItems()->get()->flatMap(fn ($i) => $i->imagenes ?: [])->all()
         );
+        $enOtros = $this->rutasEnOtrosTours($tour->id);
         foreach (array_diff($conocidas, $vigentes) as $ruta) {
-            $this->borrarArchivo($ruta);
+            if (! in_array($ruta, $enOtros, true)) {   // si otro tour la usa, el archivo se conserva
+                $this->borrarArchivo($ruta);
+            }
         }
 
         \Illuminate\Support\Facades\Cache::forget('mayo.site-stats');
@@ -386,8 +389,11 @@ class TourAdminController extends Controller
 
         $tour->delete(); // itinerario, precios y secciones se borran en cascada
 
+        $enOtros = $this->rutasEnOtrosTours(null);
         foreach ($rutas as $ruta) {
-            $this->borrarArchivo($ruta);
+            if (! in_array($ruta, $enOtros, true)) {   // si otro tour la usa, el archivo se conserva
+                $this->borrarArchivo($ruta);
+            }
         }
         \Illuminate\Support\Facades\Cache::forget('mayo.site-stats');
 
@@ -509,9 +515,10 @@ class TourAdminController extends Controller
         $usados = [];
         foreach ($orden as $token) {
             $token = (string) $token;
-            if (str_starts_with($token, 'old:')) {
+            if (str_starts_with($token, 'old:') || str_starts_with($token, 'lib:')) {
                 $ruta = substr($token, 4);
-                if (in_array($ruta, $conocidas, true) && ! in_array($ruta, $resultado, true)) {
+                // Imagen del propio tour, o una imagen ya subida elegida desde la biblioteca
+                if ((in_array($ruta, $conocidas, true) || $this->esDeBiblioteca($ruta)) && ! in_array($ruta, $resultado, true)) {
                     $resultado[] = $ruta;
                 }
             } elseif (str_starts_with($token, 'new:')) {
@@ -616,5 +623,80 @@ class TourAdminController extends Controller
         File::copy($origen, public_path(self::CARPETA.'/'.$nombre));
 
         return self::CARPETA.'/'.$nombre;
+    }
+
+    // ---------------------------------------------------------------- Biblioteca de imágenes de tours
+
+    /** Carpetas de las que se pueden elegir imágenes ya subidas. */
+    private const BIBLIOTECA = ['uploads/tours', 'img/tours'];
+
+    /** ¿Es una imagen que existe en la biblioteca de tours? (evita rutas raras o fuera de esas carpetas) */
+    private function esDeBiblioteca(string $ruta): bool
+    {
+        if ($ruta === '' || str_contains($ruta, '..') || str_contains($ruta, '\\')) {
+            return false;
+        }
+        if (! preg_match('#^(uploads/tours|img/tours)/[^/]+\.(jpe?g|png|webp)$#i', $ruta)) {
+            return false;
+        }
+
+        return is_file(public_path($ruta));
+    }
+
+    /** Rutas de imágenes que usan los demás tours y sus pasos (para no borrar archivos compartidos). */
+    private function rutasEnOtrosTours(?int $exceptoId): array
+    {
+        $r = [];
+        foreach (Tour::when($exceptoId, fn ($q) => $q->where('id', '!=', $exceptoId))->get(['id', 'imagen', 'imagenes']) as $t) {
+            $r = array_merge($r, array_filter([$t->imagen]), (array) $t->imagenes);
+        }
+        foreach (TourItinerario::when($exceptoId, fn ($q) => $q->where('tour_id', '!=', $exceptoId))->get(['id', 'tour_id', 'imagenes']) as $i) {
+            $r = array_merge($r, (array) $i->imagenes);
+        }
+
+        return array_values(array_unique(array_filter($r, 'is_string')));
+    }
+
+    /** Lista las imágenes ya subidas (JSON) para elegirlas en el editor, sin volver a subirlas. */
+    public function biblioteca(Request $request)
+    {
+        $usos = [];
+        foreach (Tour::get(['id', 'nombre', 'imagen', 'imagenes']) as $t) {
+            foreach (array_filter(array_merge([$t->imagen], (array) $t->imagenes), 'is_string') as $r) {
+                $usos[$r][$t->nombre] = true;
+            }
+        }
+        foreach (TourItinerario::with('tour:id,nombre')->get(['id', 'tour_id', 'imagenes']) as $i) {
+            foreach ((array) $i->imagenes as $r) {
+                if (is_string($r) && $i->tour) {
+                    $usos[$r][$i->tour->nombre] = true;
+                }
+            }
+        }
+
+        $lista = [];
+        foreach (self::BIBLIOTECA as $dir) {
+            $base = public_path($dir);
+            if (! is_dir($base)) {
+                continue;
+            }
+            foreach (File::files($base) as $f) {
+                if (! in_array(strtolower($f->getExtension()), ['jpg', 'jpeg', 'png', 'webp'], true) || str_ends_with($f->getFilenameWithoutExtension(), '-m')) {
+                    continue;
+                }
+                $ruta = $dir.'/'.$f->getFilename();
+                $lista[] = [
+                    'ruta' => $ruta,
+                    'url' => Tour::urlDe($ruta),
+                    'nombre' => $f->getFilename(),
+                    'kb' => (int) round($f->getSize() / 1024),
+                    'usada' => array_slice(array_keys($usos[$ruta] ?? []), 0, 3),
+                    'fecha' => $f->getMTime(),
+                ];
+            }
+        }
+        usort($lista, fn ($a, $b) => $b['fecha'] <=> $a['fecha']);
+
+        return response()->json(['ok' => true, 'imagenes' => array_slice($lista, 0, 500)]);
     }
 }
