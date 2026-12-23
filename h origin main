@@ -1,0 +1,27 @@
+ .env.example                                      |   4 [32m+[m
+ CAMBIOS-TOURS.md                                  |  14 [32m+[m
+ RECUPERAR-DATOS.md                                |  17 [32m+[m
+ TRADUCTOR-CHATGPT.md                              |  31 [32m++[m
+ app/Http/Controllers/AdminController.php          |   2 [32m+[m[31m-[m
+ app/Http/Controllers/TourAdminController.php      |  90 [32m++++[m[31m-[m
+ app/Http/Controllers/TraduccionController.php     |   9 [32m+[m[31m-[m
+ app/Models/Concerns/Traducible.php                |  14 [32m+[m[31m-[m
+ app/Models/TourItinerario.php                     |   5 [32m+[m
+ app/Models/TourPrecio.php                         |   5 [32m+[m
+ app/Support/NombresPropios.php                    | 119 [32m++++++[m
+ app/Support/Traductor.php                         | 452 [32m+++++++++++++++++++++[m[31m-[m
+ config/social.php                                 |  10 [32m+[m
+ config/traductor.php                              |  22 [32m++[m
+ public/css/admin-tour.css                         |  32 [32m++[m
+ public/css/theme.css                              |  15 [32m+[m
+ public/js/admin-tour-biblioteca.js                |  94 [32m+++++[m
+ public/js/admin-tour.js                           |  57 [32m++[m[31m-[m
+ public/js/main.js                                 |   2 [32m+[m[31m-[m
+ resources/views/admin/articulo-form.blade.php     |   2 [32m+[m[31m-[m
+ resources/views/admin/partials/uploader.blade.php |   2 [32m+[m[31m-[m
+ resources/views/admin/tour-form.blade.php         |  15 [32m+[m[31m-[m
+ resources/views/inicio.blade.php                  |   8 [32m+[m[31m-[m
+ resources/views/partials/footer.blade.php         |   6 [32m+[m[31m-[m
+ resources/views/partials/social.blade.php         |  21 [32m+[m
+ routes/web.php                                    |   1 [32m+[m
+ 26 files changed, 1001 insertions(+), 48 deletions(-)
