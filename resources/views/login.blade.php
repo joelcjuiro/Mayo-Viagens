@@ -14,6 +14,10 @@
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
     {{-- Sin JavaScript la lámpara arranca encendida para poder entrar --}}
     <script>document.documentElement.classList.add('js');</script>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Support\Media::v('favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Media::v('favicon-192.png') }}">
+    <link rel="shortcut icon" href="{{ \App\Support\Media::v('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Media::v('apple-touch-icon.png') }}">
 </head>
 <body class="auth-body">
     <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>

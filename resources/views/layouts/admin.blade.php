@@ -12,6 +12,10 @@
     <link rel="stylesheet" href="{{ asset('css/admin-tour.css') }}">
     <link rel="stylesheet" href="{{ asset('css/extras.css') }}">
     @stack('styles')
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Support\Media::v('favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Media::v('favicon-192.png') }}">
+    <link rel="shortcut icon" href="{{ \App\Support\Media::v('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Media::v('apple-touch-icon.png') }}">
 </head>
 <body class="admin">
     <aside class="sidebar" data-sidebar>

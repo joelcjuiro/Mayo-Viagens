@@ -301,6 +301,53 @@
     }
 
     var botones = $$('#trBtn, [data-tr-lang]', form);
+    var NOMBRES = { es: 'Español', pt: 'Português', en: 'English' };
+
+    // Convierte cualquier respuesta rara del servidor (página HTML de error, etc.) en un mensaje entendible
+    function explicarHttp(status) {
+        var m = {
+            403: 'El firewall del hosting bloqueó el envío (error 403). Prueba de nuevo; si se repite, avísame con una captura.',
+            413: 'El texto es demasiado grande para enviarlo (error 413).',
+            419: 'La sesión del panel expiró. Recarga la página (Ctrl+F5) e inténtalo de nuevo.',
+            429: 'Demasiadas solicitudes seguidas. Espera un minuto e inténtalo de nuevo.',
+            500: 'Error interno del servidor (500). Revisa storage/logs/laravel.log.',
+            502: 'El servidor tardó demasiado o está ocupado (502). Inténtalo de nuevo en un momento.',
+            503: 'El servidor está ocupado (503). Inténtalo de nuevo en un momento.',
+            504: 'El servidor tardó demasiado en traducir (504). Inténtalo de nuevo; si sigue igual, conecta ChatGPT con OPENAI_API_KEY.'
+        };
+        return m[status] || ('El servidor respondió con un error inesperado (código ' + status + ').');
+    }
+    function enviar(body) {
+        var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 75000);
+        return fetch(box.dataset.url, {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify(body)
+        }).then(function (r) {
+            clearTimeout(t);
+            return r.text().then(function (txt) {
+                var j = null;
+                try { j = JSON.parse(txt); } catch (e) { /* no era JSON */ }
+                if (!j) { throw new Error(explicarHttp(r.status)); }
+                if (!r.ok || !j.ok) { throw new Error(j.message || (j.errors && Object.values(j.errors)[0][0]) || explicarHttp(r.status)); }
+                return j;
+            });
+        }, function (e) {
+            clearTimeout(t);
+            throw new Error(e && e.name === 'AbortError' ? 'El servidor tardó demasiado en responder. Inténtalo de nuevo.' : 'No se pudo conectar con el servidor. Revisa tu conexión a internet.');
+        });
+    }
+    // Reparte los textos en pedazos pequeños para que ninguna petición tarde demasiado
+    function trozos(items) {
+        var out = [], cur = [], peso = 0;
+        items.forEach(function (it) {
+            if (cur.length && (cur.length >= 10 || peso + it.text.length > 2200)) { out.push(cur); cur = []; peso = 0; }
+            cur.push(it); peso += it.text.length;
+        });
+        if (cur.length) { out.push(cur); }
+        return out;
+    }
+
     function traducir(targets, boton) {
         if (window.mayoSyncItinerarioTr) { window.mayoSyncItinerarioTr(); }
         var items = reunir();
@@ -308,42 +355,54 @@
         var srcRadio = form.querySelector('[name=idioma_base]:checked');
         var source = srcRadio ? srcRadio.value : 'es';
         var over = document.getElementById('trOver').checked;
-        var nombres = { es: 'Español', pt: 'Português', en: 'English' };
         botones.forEach(function (b) { b.disabled = true; });
         var textoBtn = boton.textContent; boton.textContent = '✦ Traduciendo…';
-        say('Traduciendo ' + items.length + ' textos a ' + targets.map(function (t) { return nombres[t]; }).join(' y ') + '… (puede tardar unos segundos)');
 
-        fetch(box.dataset.url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify({ source: source, targets: targets, items: items })
-        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-        .then(function (res) {
-            if (!res.ok || !res.j.ok) { throw new Error((res.j && (res.j.message || (res.j.errors && Object.values(res.j.errors)[0][0]))) || 'No se pudo traducir.'); }
-            var tr = res.j.traducciones, n = 0;
-            function poner(name, value) {
-                var e = byName(name);
-                if (e && value && (over || !e.value.trim())) { e.value = value; n++; }
-            }
-            ['pt', 'es', 'en'].forEach(function (l) {
-                if (l === source || targets.indexOf(l) === -1) { return; }
-                ['nombre', 'duracion', 'descripcion', 'encuentro', 'info_importante'].forEach(function (c) { if (tr[c] && tr[c][l]) { poner('traducciones[' + l + '][' + c + ']', tr[c][l]); } });
+        var tareas = [];
+        targets.forEach(function (l) { trozos(items).forEach(function (grupo) { tareas.push({ l: l, grupo: grupo }); }); });
+        var tr = {}, hecho = 0, fallo = null;
+
+        function poner(name, value) {
+            var e = byName(name);
+            if (e && value && (over || !e.value.trim())) { e.value = value; return 1; }
+            return 0;
+        }
+        function aplicar() {
+            var n = 0;
+            targets.forEach(function (l) {
+                ['nombre', 'duracion', 'descripcion', 'encuentro', 'info_importante'].forEach(function (c) { if (tr[c] && tr[c][l]) { n += poner('traducciones[' + l + '][' + c + ']', tr[c][l]); } });
                 ['inc', 'noinc'].forEach(function (p) {
-                    var lineas = [], i = 0;
-                    while (tr[p + ':' + i]) { lineas.push(tr[p + ':' + i][l] || ''); i++; }
-                    if (lineas.length) { poner('traducciones[' + l + '][' + (p === 'inc' ? 'incluye' : 'no_incluye') + ']', lineas.join('\n')); }
+                    var lineas = [], i = 0, completo = true;
+                    while (items.some(function (it) { return it.id === p + ':' + i; })) { if (!(tr[p + ':' + i] && tr[p + ':' + i][l])) { completo = false; } lineas.push((tr[p + ':' + i] || {})[l] || ''); i++; }
+                    if (lineas.length && completo) { n += poner('traducciones[' + l + '][' + (p === 'inc' ? 'incluye' : 'no_incluye') + ']', lineas.join('\n')); }
                 });
                 Object.keys(tr).forEach(function (id) {
                     var m = id.match(/^(paso|precio):(.+):(titulo|descripcion|etiqueta)$/); if (!m || !tr[id][l]) { return; }
-                    var grupo = m[1] === 'paso' ? 'itinerario' : 'precios';
-                    poner(grupo + '[' + m[2] + '][tr][' + l + '][' + m[3] + ']', tr[id][l]);
+                    n += poner((m[1] === 'paso' ? 'itinerario' : 'precios') + '[' + m[2] + '][tr][' + l + '][' + m[3] + ']', tr[id][l]);
                 });
             });
-            if (n === 0) { say('Ese idioma ya tenía todo escrito, por eso no cambió nada. Marca «Reemplazar traducciones que ya escribí» y vuelve a pulsar para traducir de nuevo.', true); }
-            else { say('Listo: se llenaron ' + n + ' campos. Revísalos y guarda el tour.'); }
+            return n;
+        }
+
+        // una petición pequeña tras otra, mostrando el avance
+        tareas.reduce(function (cadena, t, k) {
+            return cadena.then(function () {
+                if (fallo) { return; }
+                say('Traduciendo a ' + NOMBRES[t.l] + '… parte ' + (k + 1) + ' de ' + tareas.length);
+                return enviar({ source: source, targets: [t.l], items: t.grupo }).then(function (j) {
+                    Object.keys(j.traducciones || {}).forEach(function (id) { tr[id] = tr[id] || {}; Object.assign(tr[id], j.traducciones[id]); });
+                    hecho++;
+                }).catch(function (e) { fallo = e; });
+            });
+        }, Promise.resolve()).then(function () {
+            var n = aplicar();
+            var nombresT = targets.map(function (t) { return NOMBRES[t]; }).join(' y ');
+            if (fallo && n === 0) { say(fallo.message, true); }
+            else if (fallo) { say('Se tradujo una parte (' + n + ' campos) y luego falló: ' + fallo.message + ' Pulsa de nuevo para completar el resto.', true); }
+            else if (n === 0) { say('Ese idioma ya tenía todo escrito, por eso no cambió nada. Marca «Reemplazar traducciones que ya escribí» y vuelve a pulsar para traducir de nuevo.', true); }
+            else { say('Listo: se llenaron ' + n + ' campos en ' + nombresT + '. Revísalos y guarda el tour.'); }
             form.dispatchEvent(new Event('input', { bubbles: true }));
-        }).catch(function (e) { say(e.message, true); })
-        .then(function () { botones.forEach(function (b) { b.disabled = false; }); boton.textContent = textoBtn; });
+        }).then(function () { botones.forEach(function (b) { b.disabled = false; }); boton.textContent = textoBtn; });
     }
 
     btn.addEventListener('click', function () {

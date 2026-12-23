@@ -57,6 +57,27 @@
     </p>
 </article>
 
+{{-- ============ REDES SOCIALES Y CORREOS ============ --}}
+<article class="panel mo-panel">
+    <header><h2>Redes sociales y correos del sitio</h2><span class="tag {{ collect($redes)->every('ok') && count($redes) ? 'ok' : 'warn' }}">{{ count($redes) }} red(es) enlazada(s)</span></header>
+    <p class="mo-sub" style="margin:0 0 .8rem">Estos son los enlaces que <b>realmente</b> usa el sitio (header y footer). Pulsa «Abrir» para comprobar que lleva a la cuenta correcta.</p>
+    <ul class="mo-list">
+        @forelse($redes as $r)
+            <li class="{{ $r['ok'] ? 'ok' : 'warn' }}">
+                <span class="mo-dot" aria-hidden="true">{{ $r['ok'] ? '✓' : '!' }}</span>
+                <div><strong>{{ ucfirst($r['red']) }}</strong><small>{{ $r['url'] }}</small>
+                    @unless($r['ok'])<small class="fix">Este enlace no parece de {{ ucfirst($r['red']) }} o no empieza con https://. Revisa MAYO_{{ strtoupper($r['red']) }} en el .env o config/social.php.</small>@endunless</div>
+                <a class="btn-ghost" href="{{ $r['url'] }}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;white-space:nowrap">Abrir ↗</a>
+            </li>
+        @empty
+            <li class="warn"><span class="mo-dot" aria-hidden="true">!</span><div><strong>No hay redes configuradas</strong><small class="fix">Agrégalas en config/social.php o con MAYO_FACEBOOK, MAYO_INSTAGRAM y MAYO_TIKTOK en el .env.</small></div></li>
+        @endforelse
+        @foreach($correos as $c)
+            <li class="ok"><span class="mo-dot" aria-hidden="true">✓</span><div><strong>Correo</strong><small>{{ $c }}</small></div><a class="btn-ghost" href="mailto:{{ $c }}" style="margin-left:auto">Escribir ✉</a></li>
+        @endforeach
+    </ul>
+</article>
+
 {{-- ============ ANALYTICS ============ --}}
 <article class="panel mo-panel">
     <header>

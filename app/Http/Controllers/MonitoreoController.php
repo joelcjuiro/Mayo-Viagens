@@ -23,6 +23,8 @@ class MonitoreoController extends Controller
             'salud' => $salud,
             'puntaje' => Salud::puntaje($salud),
             'checklist' => Google::checklist(),
+            'redes' => \App\Support\Redes::revisar(),
+            'correos' => \App\Support\Contacto::emails(),
         ]);
     }
 

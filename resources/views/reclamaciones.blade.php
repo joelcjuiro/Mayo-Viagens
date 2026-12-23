@@ -112,7 +112,7 @@
                 <p><strong>{{ config('legal.name') }}</strong></p>
                 @if(config('legal.ruc'))<p>RUC: {{ config('legal.ruc') }}</p>@endif
                 @if(config('legal.address'))<p>{{ config('legal.address') }}</p>@endif
-                @if(config('legal.email'))<p><a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a></p>@endif
+                @foreach(\App\Support\Contacto::emails() as $correo)<p><a href="mailto:{{ $correo }}">{{ $correo }}</a></p>@endforeach
                 <p>WhatsApp: <a href="https://wa.me/{{ config('mayo.whatsapp') }}" target="_blank" rel="noopener">+{{ config('mayo.whatsapp') }}</a></p>
                 <hr style="border:0;border-top:1px solid rgba(255,255,255,.15);margin:1.2rem 0">
                 <p><strong>Reclamo:</strong> disconformidad relacionada con los productos o servicios.</p>

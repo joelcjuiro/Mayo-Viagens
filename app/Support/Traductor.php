@@ -167,9 +167,27 @@ class Traductor
      * @param  string[]  $destinos
      * @return array<string,array<string,string>>
      */
+    /** Momento límite de esta petición (así nunca se espera minutos: el hosting corta a los ~60 s). */
+    private static float $limite = 0.0;
+    /** Fallos seguidos de cada servicio gratuito; con 2 se deja de insistir en esa petición. */
+    private static array $caidos = ['google' => 0, 'mymemory' => 0];
+
+    /** Antes de cada consulta externa: ¿queda tiempo y el servicio no está caído? */
+    private static function permitir(string $servicio): void
+    {
+        if (self::$limite > 0 && microtime(true) > self::$limite) {
+            throw new \RuntimeException('se agotó el tiempo de esta parte');
+        }
+        if ((self::$caidos[$servicio] ?? 0) >= 2) {
+            throw new \RuntimeException($servicio === 'google' ? 'Google gratuito no responde desde este servidor' : 'MyMemory no responde');
+        }
+    }
+
     private static function gratis(array $textos, string $origen, array $destinos): array
     {
-        @set_time_limit(180);
+        @set_time_limit(60);
+        self::$limite = microtime(true) + 24;
+        self::$caidos = ['google' => 0, 'mymemory' => 0];
         $resultado = array_fill_keys(array_keys($textos), []);
         $ultimoError = null;
         $conTexto = 0;
@@ -314,16 +332,25 @@ class Traductor
     /** Google Translate (punto de acceso gratuito). */
     private static function gtx(string $q, string $sl, string $tl): string
     {
-        $r = Http::timeout(25)
-            ->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; MayoViagens/1.0)'])
-            ->get('https://translate.googleapis.com/translate_a/single', ['client' => 'gtx', 'sl' => $sl, 'tl' => $tl, 'dt' => 't', 'q' => $q]);
+        self::permitir('google');
+        try {
+            $r = Http::connectTimeout(4)->timeout(9)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; MayoViagens/1.0)'])
+                ->get('https://translate.googleapis.com/translate_a/single', ['client' => 'gtx', 'sl' => $sl, 'tl' => $tl, 'dt' => 't', 'q' => $q]);
+        } catch (\Throwable $e) {
+            self::$caidos['google']++;
+            throw new \RuntimeException('Google gratuito no respondió a tiempo');
+        }
         if ($r->failed()) {
+            self::$caidos['google']++;
             throw new \RuntimeException('Google gratuito respondió '.$r->status());
         }
         $j = $r->json();
         if (! is_array($j) || ! isset($j[0]) || ! is_array($j[0])) {
+            self::$caidos['google']++;
             throw new \RuntimeException('Google gratuito respondió en un formato inesperado');
         }
+        self::$caidos['google'] = 0;
         $out = '';
         foreach ($j[0] as $seg) {
             if (is_array($seg) && isset($seg[0]) && is_string($seg[0])) {
@@ -359,11 +386,19 @@ class Traductor
 
         $out = [];
         foreach ($partes as $p) {
-            $r = Http::timeout(20)->get('https://api.mymemory.translated.net/get', ['q' => $p, 'langpair' => $sl.'|'.$tl]);
+            self::permitir('mymemory');
+            try {
+                $r = Http::connectTimeout(4)->timeout(9)->get('https://api.mymemory.translated.net/get', ['q' => $p, 'langpair' => $sl.'|'.$tl]);
+            } catch (\Throwable $e) {
+                self::$caidos['mymemory']++;
+                throw new \RuntimeException('MyMemory no respondió a tiempo');
+            }
             $t = $r->json('responseData.translatedText');
             if ($r->failed() || ! is_string($t) || (int) $r->json('responseStatus') !== 200 || str_contains($t, 'MYMEMORY WARNING')) {
+                self::$caidos['mymemory']++;
                 throw new \RuntimeException('MyMemory no pudo traducir (límite diario o sin conexión)');
             }
+            self::$caidos['mymemory'] = 0;
             $out[] = html_entity_decode($t, ENT_QUOTES | ENT_HTML5);
         }
 

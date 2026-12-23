@@ -500,3 +500,50 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .f2-social .soc-tt:hover,.f2-social .soc-tt:focus-visible{background:#050505;box-shadow:-3px -3px 0 #25f4ee,3px 3px 0 #fe2c55,0 12px 24px rgba(0,0,0,.4)}
 .f2-social .soc-yt:hover,.f2-social .soc-yt:focus-visible{background:#ff0000}
 @media (prefers-reduced-motion:reduce){.f2-social a,.f2-social a svg{transition:none}.f2-social a:hover,.f2-social a:hover svg{transform:none}}
+
+/* ===== Header simple, pegado arriba y más bajo (pedido del cliente) =====
+   Antes era una "píldora" flotante de ~84 px. Ahora es una barra de ~58 px a todo el ancho;
+   a la derecha: idioma, «Reservar ahora» y, a su lado, las redes sociales. */
+.site-header{position:fixed;top:0;left:0;right:0;height:auto;background:rgba(255,255,255,.98);box-shadow:0 1px 0 var(--line),0 4px 18px rgba(5,12,7,.07);z-index:70}
+.pillbar{width:min(1240px,100% - 2rem);margin:0 auto;top:0;min-height:58px;padding:.3rem 0;gap:1rem;background:transparent;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.brand img,.pillbar .brand img{height:42px;max-width:150px}
+.menu{gap:.1rem}
+.nav-btn{font-size:.72rem;letter-spacing:.1em;padding:.5rem .6rem}
+.nav-btn em{font-size:.95rem}
+.nav-btn.active::after,.mega-item.open>.nav-btn::after{bottom:0}
+.bar-actions{gap:.55rem}
+.bar-actions .btn-sm{padding:.5rem 1.1rem;font-size:.8rem;min-height:38px}
+.lang-menu summary{padding:.4rem .65rem}
+.mega{top:calc(100% + 8px)}
+
+/* Redes en el header: a la derecha de «Reservar ahora» */
+.bar-social{display:flex;align-items:center;gap:.2rem;margin-left:.15rem;padding-left:.7rem;border-left:1px solid var(--line)}
+.bar-social a{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--ink-900);transition:transform .25s ease,background .25s ease,color .25s ease,box-shadow .25s ease}
+.bar-social a svg{width:17px;height:17px}
+.bar-social a:hover,.bar-social a:focus-visible{transform:translateY(-2px) scale(1.1);box-shadow:0 6px 14px rgba(5,12,7,.2)}
+.bar-social .soc-fb:hover{background:#1877f2;color:#fff}
+.bar-social .soc-ig:hover{background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4);color:#fff}
+.bar-social .soc-tt:hover{background:#000;color:#fff}
+.bar-social .soc-yt:hover{background:#f00;color:#fff}
+
+/* El contenido empieza más arriba porque la barra es más baja */
+.hero2{padding-top:6.5rem}
+.page-head{padding-top:6.2rem}
+.tour-hero{padding-top:7.5rem}
+main .ab-hero{padding-top:6.5rem}
+.bl-art-head{padding-top:6.5rem}
+.bl-preview{top:58px;margin-top:58px}
+
+@media (max-width:1100px){
+  .pillbar{min-height:56px}
+  .nav-wrap{left:-1rem;right:-1rem;top:100%;border-radius:0 0 22px 22px;background:#fbfefb;box-shadow:0 22px 40px rgba(5,12,7,.2);padding:.5rem 1.2rem 1.1rem;max-height:calc(100vh - 70px)}
+  .bar-social{width:100%;justify-content:center;gap:.6rem;margin:.9rem 0 0;padding:.9rem 0 0;border-left:0;border-top:1px solid var(--line)}
+  .bar-social a{width:44px;height:44px;border:1.5px solid var(--line)}
+  .bar-social a svg{width:20px;height:20px}
+  .hero2{padding-top:6rem}
+  .page-head{padding-top:5.5rem}
+}
+@media (prefers-reduced-motion:reduce){.bar-social a{transition:none}.bar-social a:hover{transform:none}}
+
+/* Correos en el footer */
+.f2-mail span:last-child{overflow-wrap:anywhere}

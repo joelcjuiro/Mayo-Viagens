@@ -24,7 +24,7 @@ class TraduccionController extends Controller
         }
 
         try {
-            @set_time_limit(180);
+            @set_time_limit(60);
             $pedidos = $datos['targets'] ?? Traductor::IDIOMAS;
             $destinos = array_values(array_diff(array_unique($pedidos), [$datos['source']]));
             if (! $destinos) {

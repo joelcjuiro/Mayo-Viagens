@@ -85,6 +85,7 @@
             <aside class="contact-info">
                 <h2>{{ __('contactpage.side_t') }}</h2>
                 <p><strong>{{ __('contactpage.wa_t') }}</strong><br><a href="{{ $waLink }}" target="_blank" rel="noopener">+{{ $whats }}</a></p>
+                @if(\App\Support\Contacto::emails())<p><strong>{{ __('correo.label') }}</strong>@foreach(\App\Support\Contacto::emails() as $correo)<br><a href="mailto:{{ $correo }}">{{ $correo }}</a>@endforeach</p>@endif
                 <p><strong>{{ __('contactpage.loc_t') }}</strong><br>{{ __('contactpage.loc_d') }}</p>
                 <p><strong>{{ __('contactpage.support_t') }}</strong><br>{{ __('contactpage.support_d') }}</p>
                 <a class="btn btn-gold" href="{{ $waLink }}" target="_blank" rel="noopener">{{ __('contactpage.side_btn') }}</a>

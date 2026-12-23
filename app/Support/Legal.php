@@ -21,7 +21,7 @@ class Legal
             '{name}' => config('legal.name'),
             '{ruc}' => config('legal.ruc'),
             '{address}' => config('legal.address'),
-            '{email}' => config('legal.email'),
+            '{email}' => \App\Support\Contacto::principal() ?: config('legal.email'),
             '{phone}' => config('mayo.whatsapp_display'),
             '{city}' => config('legal.city'),
         ];

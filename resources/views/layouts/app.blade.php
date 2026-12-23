@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'Mayo Viagens | Cusco, Peru')</title>
     <meta name="description" content="@yield('description', 'Agência local em Cusco com guias em português. Machu Picchu, Vale Sagrado, Montanha 7 Cores e mais.')">
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Support\Media::v('favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Media::v('favicon-192.png') }}">
+    <link rel="shortcut icon" href="{{ \App\Support\Media::v('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Media::v('apple-touch-icon.png') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta name="theme-color" content="#050c07">
     @if(trim(View::yieldContent('keywords')) !== '')<meta name="keywords" content="@yield('keywords')">@endif

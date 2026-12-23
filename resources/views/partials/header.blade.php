@@ -68,6 +68,7 @@
                         </div>
                         <div class="mega-contact">
                             <div><b>{{ __('header.whatsapp') }}</b><a href="https://wa.me/{{ $whats }}" target="_blank" rel="noopener">+{{ $whats }}</a></div>
+                            @if($correo = \App\Support\Contacto::principal())<div><b>{{ __('correo.label') }}</b><a href="mailto:{{ $correo }}">{{ $correo }}</a></div>@endif
                             <div><b>{{ __('header.location') }}</b><span>{{ __('header.location_v') }}</span></div>
                             <div><b>{{ __('header.support') }}</b><span>{{ __('header.support_v') }}</span></div>
                         </div>
@@ -97,6 +98,7 @@
                     </ul>
                 </details>
                 <a class="btn btn-gold btn-sm" href="{{ route('reservas') }}">{{ __('header.book') }}</a>
+                @include('partials.social', ['variante' => 'bar'])
             </div>
         </div>
     </div>

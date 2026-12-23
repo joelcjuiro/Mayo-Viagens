@@ -2,7 +2,7 @@
     use App\Support\Legal;
     $secciones = Legal::sections($ns);
     $sello = $ns === 'esnna' ? Legal::esnnaImage() : null;
-    $email = config('legal.email');
+    $email = \App\Support\Contacto::principal();
 @endphp
 <section class="page-head legal-head">
     <div class="container">
