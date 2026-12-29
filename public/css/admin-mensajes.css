@@ -1,0 +1,17 @@
+.msg-card{border:1.5px solid var(--line);border-radius:16px;padding:1rem 1.2rem;margin:.8rem 0;display:grid;gap:.45rem;background:#ffffff;transition:box-shadow .2s,border-color .2s}
+.msg-card:hover{box-shadow:0 8px 22px rgba(22,81,45,.08)}
+.msg-card.unread{border-left:6px solid var(--gold);background:linear-gradient(90deg,#f1fbf3,#ffffff 140px)}
+.msg-card:last-child{border:1.5px solid var(--line)}
+.msg-card.unread:last-child{border-left:6px solid var(--gold)}
+.msg-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.msg-head h3{margin:0;font-size:1.05rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.msg-card.unread h3::before{display:none}
+.msg-date{color:var(--muted);font-size:.82rem}
+.msg-body{margin:.2rem 0;line-height:1.65;white-space:normal;background:#f7faf6;border-radius:12px;padding:.8rem 1rem}
+.msg-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.msg-actions form{margin:0}
+.msg-actions .btn-admin,.btn-wa{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:99px;font-weight:700;font-size:.85rem;text-decoration:none}
+.btn-wa{background:#25d366;color:#0a3a1e}
+.btn-wa:hover{filter:brightness(1.07)}
+.link-btn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--teal);cursor:pointer}
+.link-danger{color:var(--bad)}

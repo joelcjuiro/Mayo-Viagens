@@ -1,5 +1,5 @@
 .mo-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.2rem}
-.mo-card{background:var(--card,#ffffff);border-radius:20px;padding:1.1rem 1.2rem;box-shadow:0 2px 10px rgba(10,31,18,.06)}
+.mo-card{background:var(--card,#ffffff);border-radius:20px;padding:1.1rem 1.2rem;box-shadow:0 2px 10px rgba(22,81,45,.06)}
 .mo-card h3{margin:0;font-size:.85rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .mo-big{margin:.3rem 0 0;font-family:'Fraunces',serif;font-size:2.6rem;line-height:1;font-weight:700}
 .mo-big small{font-size:1rem;color:var(--muted);font-weight:600}
@@ -26,7 +26,7 @@
 .mo-cols ol{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
 .mo-cols li{display:flex;justify-content:space-between;gap:.8rem;padding:.4rem .6rem;border-radius:10px;background:#f7faf6;font-size:.88rem}
 .mo-foot{display:block;margin-top:.9rem;color:var(--muted)}
-.mo-msg{background:#eff9ec;border-radius:14px;padding:1rem 1.2rem;color:#145728}
+.mo-msg{background:#eff9ec;border-radius:14px;padding:1rem 1.2rem;color:#178237}
 .mo-msg.bad{background:#fde8e6;color:#8a2217}.mo-msg p{margin:.4rem 0 0}
 .mo-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1rem}
 .mo-ring{border-radius:16px;padding:1rem;text-align:center;background:#f7faf6;display:grid;gap:.2rem}

@@ -72,8 +72,10 @@ class Tour extends Model
     {
         return Attribute::get(function () {
             $rutas = $this->imagenes ?: array_filter([$this->imagen]);
+            $urls = collect($rutas)->map(fn ($r) => self::urlDe($r))->values()->all();
 
-            return collect($rutas)->map(fn ($r) => self::urlDe($r))->values()->all();
+            // Sin fotos propias: se muestra la imagen del destino (Puno, Lima, Arequipa…) para que no quede vacío
+            return $urls ?: array_filter([\App\Support\Destinos::imagen($this->destino, $this->nombre)]);
         });
     }
 
@@ -112,7 +114,7 @@ class Tour extends Model
     protected function imagenUrl(): Attribute
     {
         return Attribute::get(function () {
-            return self::urlDe($this->imagen);
+            return self::urlDe($this->imagen) ?: \App\Support\Destinos::imagen($this->destino, $this->nombre);
         });
     }
 

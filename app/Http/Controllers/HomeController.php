@@ -40,6 +40,12 @@ class HomeController extends Controller
             $d['imagen'] = $d['imagen'] ?: $t->imagen_url;
             $destinos->put($k, $d);
         }
+        // Destinos sin tour con foto (Puno, Lima, Arequipa…): imagen del destino para que la tarjeta no quede vacía
+        $destinos = $destinos->map(function ($d) {
+            $d['imagen'] = $d['imagen'] ?: \App\Support\Destinos::imagen($d['nombre']);
+
+            return $d;
+        });
         $destinos = $destinos->sortByDesc('total')->values()->take(8);
 
         // Experiencia destacada (requiere la migración nueva; si aún no se corrió, se omite)

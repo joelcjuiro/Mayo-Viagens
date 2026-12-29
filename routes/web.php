@@ -77,6 +77,7 @@ Route::middleware(['auth', 'role'])->prefix('admin')->name('admin.')->group(func
         Route::delete('/secciones/{id}', [SeccionAdminController::class, 'destroy'])->name('secciones.delete');
         Route::delete('/resenas/{id}', [ResenaAdminController::class, 'destroy'])->name('resenas.delete');
         Route::delete('/blog/{id}', [ArticuloAdminController::class, 'destroy'])->name('blog.delete');
+        Route::delete('/contactos/{id}', [AdminController::class, 'destroyContacto'])->name('contactos.delete');
     });
 
     // Tours (el orden importa: 'crear' antes de '{id}')
@@ -121,4 +122,5 @@ Route::middleware(['auth', 'role'])->prefix('admin')->name('admin.')->group(func
 
     Route::get('/contactos', [AdminController::class, 'contactos'])->name('contactos');
     Route::patch('/contactos/{id}', [AdminController::class, 'updateContacto'])->name('contactos.update');
+    Route::post('/contactos/leer-todos', [AdminController::class, 'leerTodosContactos'])->name('contactos.leer-todos');
 });

@@ -42,7 +42,9 @@
             <a href="{{ route('admin.reservas') }}" @class(['on' => request()->routeIs('admin.reservas*')])>
                 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Reservas</a>
             <a href="{{ route('admin.contactos') }}" @class(['on' => request()->routeIs('admin.contactos*')])>
-                <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>Mensajes</a>
+                <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>Mensajes
+                @php $sinLeer = rescue(fn () => \App\Models\Contacto::where('leido', false)->count(), 0, false); @endphp
+                @if($sinLeer > 0)<span class="nav-badge" title="{{ $sinLeer }} sin leer">{{ $sinLeer > 99 ? '99+' : $sinLeer }}</span>@endif</a>
             <a href="{{ route('admin.monitoreo') }}" @class(['on' => request()->routeIs('admin.monitoreo*')])>
                 <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Monitoreo y Google</a>
             <a href="{{ route('inicio') }}" target="_blank" rel="noopener">

@@ -225,11 +225,31 @@ class AdminController extends Controller
         return back()->with('success', 'El estado de la reserva se actualizó.');
     }
 
-    public function contactos()
+    public function contactos(Request $request)
     {
-        $contactos = Contacto::latest()->paginate(15);
+        $estado = in_array($request->query('estado'), ['nuevos', 'leidos'], true) ? $request->query('estado') : null;
+        $q = trim((string) $request->query('q', ''));
 
-        return view('admin.contactos', compact('contactos'));
+        $contactos = Contacto::query()
+            ->when($estado === 'nuevos', fn ($x) => $x->where('leido', false))
+            ->when($estado === 'leidos', fn ($x) => $x->where('leido', true))
+            ->when($q !== '', function ($x) use ($q) {
+                $like = '%'.str_replace(['%', '_', '\\'], ' ', mb_substr($q, 0, 60)).'%';
+                $x->where(fn ($w) => $w->where('nombre', 'like', $like)->orWhere('email', 'like', $like)
+                    ->orWhere('asunto', 'like', $like)->orWhere('mensaje', 'like', $like)->orWhere('telefono', 'like', $like));
+            })
+            ->latest()->paginate(15)->withQueryString();
+
+        return view('admin.contactos', [
+            'contactos' => $contactos,
+            'estado' => $estado,
+            'q' => $q,
+            'conteo' => [
+                'todos' => Contacto::count(),
+                'nuevos' => Contacto::where('leido', false)->count(),
+                'leidos' => Contacto::where('leido', true)->count(),
+            ],
+        ]);
     }
 
     public function updateContacto(string $id)
@@ -240,8 +260,22 @@ class AdminController extends Controller
         return back();
     }
 
-    public function mensajes()
+    public function leerTodosContactos()
     {
-        return $this->contactos();
+        $n = Contacto::where('leido', false)->update(['leido' => true]);
+
+        return back()->with('success', $n ? $n.' mensaje(s) marcados como leídos.' : 'No había mensajes sin leer.');
+    }
+
+    public function destroyContacto(string $id)
+    {
+        Contacto::findOrFail($id)->delete();
+
+        return back()->with('success', 'Mensaje eliminado.');
+    }
+
+    public function mensajes(Request $request)
+    {
+        return $this->contactos($request);
     }
 }
