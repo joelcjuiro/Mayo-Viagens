@@ -108,7 +108,7 @@ td.actions{flex-wrap:wrap}
 .trad[open] summary{margin-bottom:.2rem}
 
 /* Misma paleta que el sitio: negro cálido + ámbar + esmeralda */
-:root{--navy:#2a2018;--navy-2:#3a2d22;--teal:#1f5a44;--gold:#d49a2a;--bg:#f7f0e2;--ink:#2a2018;--muted:#6f6254;--line:#e6d8bd;--info:#1f5a44}
+:root{--navy:#1d4d3c;--navy-2:#256049;--teal:#1f5a44;--gold:#d49a2a;--bg:#f7f0e2;--ink:#27312c;--muted:#5f6b62;--line:#e6d8bd;--info:#1f5a44}
 .btn-admin{color:#124824!important}
 
 /* Rendimiento del panel */

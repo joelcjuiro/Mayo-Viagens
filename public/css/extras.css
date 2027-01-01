@@ -1,12 +1,12 @@
 /* Mayo Viagens · extras globales: lightbox de fotos y aviso de cookies. Se carga después de theme.css */
 
 /* ---------- Lightbox ---------- */
-.lb{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(39,31,24,.92);padding:1rem}
+.lb{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(26,48,38,.92);padding:1rem}
 .lb[hidden]{display:none}
 .lb figure{margin:0;position:relative;max-width:min(1100px,94vw);max-height:88vh;display:grid;place-items:center}
-.lb img{max-width:100%;max-height:88vh;width:auto;height:auto;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.55);background:#4c3b2c}
+.lb img{max-width:100%;max-height:88vh;width:auto;height:auto;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.55);background:#2e5544}
 .lb-x,.lb-nav{position:absolute;border:0;border-radius:50%;width:46px;height:46px;background:rgba(255,255,255,.14);color:#ffffff;font-size:1.7rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s}
-.lb-x:hover,.lb-nav:hover{background:var(--gold,#c28918);color:#3f2f20}
+.lb-x:hover,.lb-nav:hover{background:var(--gold,#c28918);color:#234637}
 .lb-x{top:1rem;right:1rem}
 .lb-nav{top:50%;transform:translateY(-50%)}
 .lb-prev{left:1rem}.lb-next{right:1rem}
@@ -23,14 +23,14 @@ html.lb-open{overflow:hidden}
 .op-photos a:focus-visible{outline:2px solid var(--gold,#c28918);outline-offset:2px}
 
 /* ---------- Aviso de cookies ---------- */
-.consent{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:1500;width:min(760px,calc(100% - 1.6rem));background:var(--ink-900,#3a2d21);color:#f2ece3;border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:1rem 1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.consent{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:1500;width:min(760px,calc(100% - 1.6rem));background:var(--ink-900,#234235);color:#f2ece3;border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:1rem 1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 .consent[hidden]{display:none}
 .consent p{margin:0;flex:1 1 320px;font-size:.9rem;line-height:1.55;color:rgba(242,236,227,.9)}
 .consent a{color:var(--acc,#e09b12);text-decoration:underline}
 .consent-actions{display:flex;gap:.6rem;flex-wrap:wrap}
 .consent button{font:inherit;font-weight:800;font-size:.88rem;border-radius:999px;padding:.6rem 1.15rem;cursor:pointer;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#ffffff;min-height:44px}
 .consent button:hover{background:rgba(255,255,255,.12)}
-.consent button.ok{background:linear-gradient(180deg,#eda71c,#b9851e);border-color:transparent;color:#3f2f20}
+.consent button.ok{background:linear-gradient(180deg,#eda71c,#b9851e);border-color:transparent;color:#234637}
 .consent button.ok:hover{filter:brightness(1.06)}
 /* sube el botón de WhatsApp para que no choque con el aviso */
 .consent:not([hidden]) ~ .wa-float{bottom:7.5rem}

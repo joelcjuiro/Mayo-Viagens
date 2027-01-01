@@ -68,7 +68,7 @@
 
 <form method="POST" enctype="multipart/form-data" id="tourForm" class="editor"
       action="{{ $editando ? route('admin.tours.update', $tour->id) : route('admin.tours.store') }}"
-      data-max-kb="{{ $maxKb }}" data-biblioteca="{{ route('admin.tours.biblioteca') }}" data-biblioteca-borrar="{{ route('admin.tours.biblioteca.borrar') }}" data-puede-borrar="{{ auth()->user()->esAdmin() ? '1' : '0' }}" data-initial-panel="{{ $panelInicial }}" data-errors='@json($panelesConError)'
+      data-max-kb="{{ $maxKb }}" data-biblioteca="{{ \Illuminate\Support\Facades\Route::has('admin.tours.biblioteca') ? route('admin.tours.biblioteca') : '' }}" data-biblioteca-borrar="{{ \Illuminate\Support\Facades\Route::has('admin.tours.biblioteca.borrar') ? route('admin.tours.biblioteca.borrar') : '' }}" data-puede-borrar="{{ (auth()->user()?->esAdmin()) ? '1' : '0' }}" data-initial-panel="{{ $panelInicial }}" data-errors='@json($panelesConError)'
       data-publicado="{{ $editando && $tour->estado === 'publicado' ? '1' : '0' }}" novalidate>
     @csrf
     @if($editando) @method('PUT') @endif

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Iniciar sesión | Mayo Viagens</title>
     <meta name="robots" content="noindex,nofollow">
-    <meta name="theme-color" content="#2a2018">
+    <meta name="theme-color" content="#1b3228">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=Mulish:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -36,14 +36,14 @@
                 <div class="cone" aria-hidden="true"></div>
                 <svg class="lamp-svg" viewBox="0 0 200 520" aria-hidden="true">
                     <defs>
-                        <linearGradient id="shadeOff" x1="0" x2="1"><stop offset="0" stop-color="#4e3d2e"/><stop offset=".5" stop-color="#644e3a"/><stop offset="1" stop-color="#171413"/></linearGradient>
+                        <linearGradient id="shadeOff" x1="0" x2="1"><stop offset="0" stop-color="#2f5746"/><stop offset=".5" stop-color="#366350"/><stop offset="1" stop-color="#12221b"/></linearGradient>
                         <linearGradient id="shadeOn" x1="0" x2="1"><stop offset="0" stop-color="#d69d2a"/><stop offset=".5" stop-color="#f2bf5a"/><stop offset="1" stop-color="#c28f29"/></linearGradient>
-                        <linearGradient id="pole" x1="0" x2="1"><stop offset="0" stop-color="#3f3124"/><stop offset=".5" stop-color="#554435"/><stop offset="1" stop-color="#3f3124"/></linearGradient>
+                        <linearGradient id="pole" x1="0" x2="1"><stop offset="0" stop-color="#264739"/><stop offset=".5" stop-color="#34604e"/><stop offset="1" stop-color="#264739"/></linearGradient>
                         <radialGradient id="bulb"><stop offset="0" stop-color="#f6f1e8"/><stop offset="1" stop-color="#efb43d"/></radialGradient>
                     </defs>
                     <ellipse cx="100" cy="500" rx="46" ry="9" fill="#000000" opacity=".55"/>
-                    <ellipse cx="100" cy="490" rx="40" ry="9" fill="#644d3a"/>
-                    <path d="M60 490v-10c0-5 18-9 40-9s40 4 40 9v10c0 5-18 9-40 9s-40-4-40-9z" fill="#4e3d2e"/>
+                    <ellipse cx="100" cy="490" rx="40" ry="9" fill="#366350"/>
+                    <path d="M60 490v-10c0-5 18-9 40-9s40 4 40 9v10c0 5-18 9-40 9s-40-4-40-9z" fill="#2f5746"/>
                     <rect x="96.5" y="140" width="7" height="340" fill="url(#pole)"/>
                     <rect x="94" y="330" width="12" height="10" rx="2" fill="#8a6928" class="collar"/>
                     <path d="M62 40h76l32 92H30z" fill="url(#shadeOff)"/>
