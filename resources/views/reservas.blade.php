@@ -16,6 +16,7 @@
 
         <form method="POST" action="{{ route('reservas.store') }}" class="card-form" novalidate>
             @csrf
+            @include('partials.antispam')
             <div class="field">
                 <label for="tour_id">{{ __('site.book_page.tour') }}</label>
                 <select id="tour_id" name="tour_id">

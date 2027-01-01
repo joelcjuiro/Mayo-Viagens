@@ -45,10 +45,10 @@ Route::middleware(SetLocale::class)->group(function () {
     Route::post('/libro-de-reclamaciones', [ReclamoController::class, 'store'])->middleware('throttle:5,10')->name('reclamaciones.store');
 
     Route::get('/reservas', [ReservaController::class, 'create'])->name('reservas');
-    Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store');
+    Route::post('/reservas', [ReservaController::class, 'store'])->middleware(['throttle:5,10,reservas', \App\Http\Middleware\AntiSpam::class])->name('reservas.store');
 
     Route::get('/contacto', [ContactoController::class, 'create'])->name('contacto');
-    Route::post('/contacto', [ContactoController::class, 'store'])->name('contacto.store');
+    Route::post('/contacto', [ContactoController::class, 'store'])->middleware(['throttle:3,10,contacto', \App\Http\Middleware\AntiSpam::class])->name('contacto.store');
 });
 
 // Para Google: mapa del sitio y robots.txt dinámicos (usan el dominio real automáticamente)

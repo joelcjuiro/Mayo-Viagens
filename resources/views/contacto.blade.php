@@ -46,6 +46,7 @@
         <div class="contact-grid">
             <form method="POST" action="{{ route('contacto.store') }}" class="card-form">
                 @csrf
+                @include('partials.antispam')
                 <h2>{{ __('contactpage.form_t') }}</h2>
                 <p class="lead-dark" style="margin:0">{{ __('contactpage.form_s') }}</p>
 
