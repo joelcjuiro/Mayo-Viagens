@@ -601,3 +601,63 @@ body{background:var(--cream)}
 .pager a:hover,.round-btn:hover{background:var(--gold)!important;color:#2a1a08!important}
 .tc-media,.tour-media,.bl-media,.ab-photo,.mob-media{background-color:var(--sand)}
 .f2-copy{border-top:1px solid var(--line)}
+
+
+/* ===== Cajones solo en blanco y beige (pedido del cliente) =====
+   Botones, títulos y precios en verde se mantienen. */
+
+/* Secciones que seguían en verde */
+.sec-alt{background:var(--sand);color:var(--ink)}
+.sec-alt .sec-head p:not([class]){color:var(--muted)}
+.sec-alt .eyebrow-c,.sec-alt .link-arrow,.sec-alt .eyebrow-pill{color:var(--gold-d)}
+.sec-alt .eyebrow-c::before{background:var(--gold)}
+.sec-alt .link-arrow:hover{color:var(--teal)}
+.sec-alt .round-btn{background:#fff;border-color:#d6b471;color:var(--ink-900)}
+.sec-alt .empty{color:var(--muted)}
+.tour-media,.tc-media{background:var(--sand)}
+.mob-safe{background:#fff;color:var(--gold-d);border:1px solid var(--line)}
+
+/* Título «Tu próximo destino»: la píldora sigue verde, la letra ahora se lee */
+.dest-sec.dest-sec.dest-sec .sec-head h2{color:#fbf3e2!important}
+
+/* Sombra del video: más ligera y más corta, para que se vea claro */
+.hero2::before{background:linear-gradient(100deg,rgba(251,245,234,.72) 0%,rgba(251,245,234,.46) 32%,rgba(251,245,234,0) 60%)!important}
+.hero2 h1,.hero2-sub{text-shadow:0 0 18px rgba(251,245,234,.95),0 0 6px rgba(251,245,234,.8)!important}
+@media (max-width:900px){.hero2::before{background:rgba(251,245,234,.52)!important}}
+
+/* «¿Listo para tu próxima aventura?»: velo beige, Machu Picchu se mantiene */
+.cta-band{background:linear-gradient(rgba(251,245,234,.80),rgba(251,245,234,.80)),var(--hero-img,none) center/cover,var(--sand);color:var(--ink);border-bottom:0}
+.cta-band h2{color:var(--teal)}
+.cta-band p{color:var(--ink);opacity:1}
+
+/* Footer beige con botones blancos y letra legible */
+.footer2{background:var(--sand);color:var(--ink)}
+.footer2 h2{color:var(--teal)}
+.footer2 .f2-brand p,.footer2 .f2-checks li,.footer2 .f2-links li a,.footer2 .f2-copy,.footer2 .f2-pay p{color:var(--ink)}
+.footer2 .f2-links li a:hover{color:var(--gold-d)}
+.footer2 .f2-checks li::before{color:var(--gold-d)}
+.footer2 .f2-company,.footer2 .f2-company strong{color:var(--ink)}
+.footer2 .f2-company span{color:var(--gold-d)}
+.footer2 .f2-contact,.footer2 .f2-pay{background:var(--cream);border:1px solid var(--line)}
+.footer2 .f2-item{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.footer2 .f2-pay li{background:#fff;border-color:#d6b471;color:var(--ink)}
+.footer2 .f2-copy{border-top:1px solid #d6b471}
+.footer2 .f2-social{background:#fff;border-color:var(--line)}
+.footer2 .f2-social a{color:var(--ink-900)}
+.footer2 .f2-social a:hover,.footer2 .f2-social a:focus-visible{color:#fff}
+
+/* Menús desplegables */
+.mega,.mega .mega-sel,.mega .mega-links,.mega-about .mega-left{background:#fff!important;color:var(--ink)}
+.mega{border:1px solid var(--line)}
+.mega .mega-left,.mega .mega-contact{background:var(--cream)!important}
+.mega .mega-left *,.mega .mega-contact *,.mega .mega-sel a,.mega .mega-links a{color:var(--ink)!important}
+.mega .mega-left h3{color:var(--teal)!important}
+.mega .mega-contact b,.mega .mega-sel a:hover,.mega .mega-sel a.on,.mega .mega-links a:hover{color:var(--gold-d)!important}
+.mega .mega-sel a:hover,.mega .mega-sel a.on,.mega .mega-links a:hover{background:var(--sand)}
+.mega .mega-go span{border-color:var(--gold)}
+
+/* Portada de «Sobre nosotros» */
+.ab-hero{background:var(--sand);color:var(--ink)}
+.ab-hero h1{color:var(--teal)}
+.ab-hero p,.ab-hero li{color:var(--ink)}
+.ab-hero .ab-eyebrow{color:var(--gold-d)}
